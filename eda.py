@@ -100,6 +100,9 @@ print("4 charts saved in the charts folder")
 # Columns to check for unusual values
 outlier_columns = ["admission_grade", "age"]
 
+# Chart number for each column, so the file names stay in order
+chart_numbers = {"admission_grade": "07", "age": "08"}
+
 for column in outlier_columns:
     # Find the middle 50% of values
     q1 = df[column].quantile(0.25)
@@ -121,7 +124,7 @@ for column in outlier_columns:
     plt.boxplot(df[column])
     plt.xticks([1], [column])
     plt.title("Outlier check: " + column)
-    plt.savefig("charts/outliers_" + column + ".png", bbox_inches="tight")
+    plt.savefig("charts/" + chart_numbers[column] + "_outliers_" + column + ".png", bbox_inches="tight")
     plt.close()
 
 # Students under 18 are not outliers by the IQR rule, but are worth checking
