@@ -130,3 +130,15 @@ under_18 = df[df["age"] < 18]
 print("Students under 18:", len(under_18))
 print("Dropout rate under 18:", round(under_18["dropout"].mean(), 3))
 print("Dropout rate overall:", round(df["dropout"].mean(), 3))
+
+# ---- Save Summary Stats tables ----
+
+# Summary statistics for every number column
+summary_stats = df.describe().T.round(2)
+summary_stats.to_csv("summary_statistics.csv")
+
+# Averages for students who stayed (0) vs dropped out (1)
+averages_by_dropout = df.groupby("dropout").mean(numeric_only=True).T.round(2)
+averages_by_dropout.to_csv("averages_by_dropout.csv")
+
+print("Summary tables saved: summary_statistics.csv and averages_by_dropout.csv")
