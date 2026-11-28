@@ -130,3 +130,31 @@ print("Model vs baseline (predicts no one drops out):")
 print(f"  Accuracy: {model_accuracy:.3f} vs {base_accuracy:.3f}")
 print(f"  Recall:   {model_recall:.3f} vs {base_recall:.3f}")
 print(f"  F1:       {model_f1:.3f} vs {base_f1:.3f}")
+
+# ---- Step 10: Chi-square test for statistical significance ----
+from scipy.stats import chi2_contingency
+from sklearn.metrics import confusion_matrix
+
+# Table of actual answers (rows) vs predictions (columns)
+table = confusion_matrix(y_test, preds)
+print("Confusion matrix (rows = actual, columns = predicted):")
+print(table)
+
+# Run the test
+chi2, p_value, dof, expected = chi2_contingency(table)
+
+# Check the test's requirement: every expected count should be at least 5
+print("Smallest expected count:", round(expected.min(), 1), "(needs to be at least 5)")
+
+print("Chi-square statistic:", round(chi2, 1))
+if p_value < 0.001:
+    print("p-value: less than 0.001")
+else:
+    print("p-value:", round(p_value, 3))
+
+# Compare the p-value to the 0.05 significance level
+if p_value < 0.05:
+    print("Result: p < 0.05, so reject the null hypothesis.")
+    print("The model's predictions are significantly related to actual dropout.")
+else:
+    print("Result: p >= 0.05, so fail to reject the null hypothesis.")
