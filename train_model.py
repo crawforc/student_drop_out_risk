@@ -111,3 +111,22 @@ fairness_report = pd.DataFrame(results)
 print(fairness_report.to_string(index=False))
 fairness_report.to_csv("fairness_report.csv", index=False)
 print("Fairness report saved as fairness_report.csv")
+
+# ---- Step 9: Baseline comparison ----
+from sklearn.dummy import DummyClassifier
+
+# Score the final model again with new names
+model_accuracy, model_precision, model_recall, model_f1 = compute_model_metrics(y_test, preds)
+
+# A "baseline" model that always predicts the most common answer (stayed = 0)
+baseline = DummyClassifier(strategy="most_frequent")
+baseline.fit(X_train, y_train)
+baseline_preds = baseline.predict(X_test)
+
+base_accuracy, base_precision, base_recall, base_f1 = compute_model_metrics(y_test, baseline_preds)
+
+# Precision is left out: the baseline never flags anyone, so precision has no meaning
+print("Model vs baseline (predicts no one drops out):")
+print(f"  Accuracy: {model_accuracy:.3f} vs {base_accuracy:.3f}")
+print(f"  Recall:   {model_recall:.3f} vs {base_recall:.3f}")
+print(f"  F1:       {model_f1:.3f} vs {base_f1:.3f}")
