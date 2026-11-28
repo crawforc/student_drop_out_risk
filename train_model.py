@@ -154,7 +154,7 @@ else:
 
 # Compare the p-value to the 0.05 significance level
 if p_value < 0.05:
-    print("Result: p < 0.05, so reject the null hypothesis.")
+    print("Result: p < 0.05, so the result is statistically significant.")
     print("The model's predictions are significantly related to actual dropout.")
 else:
-    print("Result: p >= 0.05, so fail to reject the null hypothesis.")
+    print("Result: p >= 0.05, so the result is not statistically significant.")
