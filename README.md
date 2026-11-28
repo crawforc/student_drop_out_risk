@@ -15,17 +15,21 @@ https://www.kaggle.com/datasets/mohankrishnathalla/student-academic-performance-
 | File / Folder | Purpose |
 |---|---|
 | `data/` | Original dataset, cleaned dataset, processed preview |
-| `eda.py` | Data checks, cleaning, summary statistics, charts |
+| `eda.py` | Data checks, cleaning, summary statistics, charts, outlier review |
 | `preview_processed.py` | Saves a preview of the data after one-hot encoding |
 | `ml/data.py` | Selects features and prepares data for the model |
 | `ml/model.py` | Train, score, predict, save/load, and fairness functions |
-| `train_model.py` | Trains and saves the model, creates performance and fairness reports |
+| `train_model.py` | Trains and saves the model; creates performance and fairness reports, baseline comparison, chi-square test, and practical significance checks |
+| `compare_models.py` | Compares the first model (no class weights) with the final balanced model |
 | `model/` | Saved model and encoder |
 | `main.py` | FastAPI app |
 | `local_api.py` | Sends test requests to the running API |
 | `charts/` | Exploratory and performance charts |
 | `screenshots/` | Evidence of each step |
-| `fairness_report.csv` | Model performance for each student group |
+| `fairness_report.csv` | Model performance for each student group, with recall gap from overall |
+| `summary_statistics.csv` | Summary statistics for every number column |
+| `averages_by_dropout.csv` | Averages for students who stayed vs. dropped out |
+| `model_comparison.csv` | Scores for the first model vs. the final balanced model |
 | `model_card.md` | Model use, performance, ethics, and limits |
 
 ## How to Run (Windows)
@@ -43,11 +47,15 @@ https://www.kaggle.com/datasets/mohankrishnathalla/student-academic-performance-
    ```
    python train_model.py
    ```
-4. Start the API, then open http://127.0.0.1:8000/docs to test it:
+4. Compare the first model with the final balanced model:
+   ```
+   python compare_models.py
+   ```
+5. Start the API, then open http://127.0.0.1:8000/docs to test it:
    ```
    uvicorn main:app --reload
    ```
-5. In a second terminal, send a test request:
+6. In a second terminal, send a test request:
    ```
    python local_api.py
    ```
@@ -59,5 +67,7 @@ https://www.kaggle.com/datasets/mohankrishnathalla/student-academic-performance-
 | Precision | 66.5% |
 | Recall | 80.9% |
 | F1 | 73.0% |
+
+A baseline that predicts no one drops out scores 68.0% accuracy but 0% recall. A chi-square test showed the model's predictions are statistically significant (p < 0.001).
 
 Semester 1 and semester 2 GPA were the strongest predictors. See `model_card.md` for fairness results, ethical considerations, and limitations.
