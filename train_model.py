@@ -158,3 +158,40 @@ if p_value < 0.05:
     print("The model's predictions are significantly related to actual dropout.")
 else:
     print("Result: p >= 0.05, so the result is not statistically significant.")
+
+# ---- Step 11: Practical significance checks ----
+print("Practical significance checks:")
+
+# Recall of at least 75%, and higher than the baseline
+print(f"  Recall: {model_recall:.3f} (target: at least 0.75, baseline: {base_recall:.3f})")
+if model_recall >= 0.75 and model_recall > base_recall:
+    print("     Met")
+else:
+    print("     Not met")
+
+# Flagged students drop out at a higher rate than students overall
+overall_dropout_rate = y_test.mean()
+print(f"  Precision: {model_precision:.3f} vs overall dropout rate: {overall_dropout_rate:.3f}")
+if model_precision > overall_dropout_rate:
+    print("     Met: flagged students are more likely to drop out than students overall")
+else:
+    print("     Not met")
+
+# The top 5 factors (decide how many are things a school can act on)
+print("  Top 5 factors the model relies on:")
+top5 = importance.sort_values(ascending=False).head(5)
+for factor, score in top5.items():
+    print(f"     {factor}: {score:.3f}")
+
+# Recall for every group within 10 percentage points of overall recall
+fairness_report["recall_gap"] = (fairness_report["recall"] - model_recall).round(3)
+fairness_report["within_10_points"] = fairness_report["recall_gap"].abs() <= 0.10
+fairness_report.to_csv("fairness_report.csv", index=False)
+
+groups_outside = fairness_report[fairness_report["within_10_points"] == False]
+print(f"  Groups outside 10 points of overall recall: {len(groups_outside)}")
+if len(groups_outside) == 0:
+    print("     Met: every group is within 10 points")
+else:
+    print("     Not met for these groups:")
+    print(groups_outside[["column", "group", "recall", "recall_gap"]].to_string(index=False))
